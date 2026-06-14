@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wayfarer — Explore the World</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1c2521;
+            --paper: #f6f3ec;
+            --paper-deep: #ece6d8;
+            --moss: #2f4d3a;
+            --moss-light: #4a6e54;
+            --clay: #c1684f;
+            --gold: #cda05a;
+            --line: rgba(28, 37, 33, 0.12);
+            --max-width: 1180px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            background: var(--paper);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        /* ===== NAV ===== */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 6%;
+            background: rgba(246, 243, 236, 0.88);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .nav-brand {
+            font-family: 'Fraunces', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-brand span {
+            color: var(--clay);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 36px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-links a {
+            position: relative;
+            padding-bottom: 4px;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 2px;
+            background: var(--clay);
+            transition: width 0.25s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--ink);
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            min-height: 92vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(28, 37, 33, 0.35), rgba(28, 37, 33, 0.55)),
+                url("https://e1.pxfuel.com/desktop-wallpaper/75/855/desktop-wallpaper-famous-landmark-landmarks.jpg") center/cover no-repeat;
+            color: #fff;
+            padding: 0 6%;
+        }
+
+        .hero-eyebrow {
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 18px;
+            font-weight: 600;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            line-height: 1.05;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 em {
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            max-width: 540px;
+            margin: 0 auto 36px;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .search-row {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            max-width: 520px;
+            margin: 0 auto 28px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            padding: 6px 6px 6px 24px;
+            backdrop-filter: blur(6px);
+        }
+
+        .search-row input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-row input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn {
+            display: inline-block;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--clay);
+            color: #fff;
+            padding: 12px 28px;
+        }
+
+        .btn-primary:hover {
+            background: #a8543d;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
+            color: #fff;
+            padding: 12px 30px;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* ===== SECTION SHELL ===== */
+        section {
+            padding: 96px 6%;
+        }
+
+        .section-inner {
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 56px;
+            flex-wrap: wrap;
+        }
+
+        .section-eyebrow {
+            font-size: 0.8rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--clay);
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .section-head h2 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+        }
+
+        .section-head p {
+            max-width: 380px;
+            color: rgba(28, 37, 33, 0.65);
+            font-size: 1rem;
+        }
+
+        /* ===== PLACES GRID ===== */
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+        }
+
+        .place-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .place-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 40px -20px rgba(28, 37, 33, 0.35);
+        }
+
+        .place-card .place-img-wrap {
+            height: 240px;
+            overflow: hidden;
+        }
+
+        .place-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .place-card:hover img {
+            transform: scale(1.06);
+        }
+
+        .place-body {
+            padding: 26px 28px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .place-loc {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--moss-light);
+            font-weight: 600;
+        }
+
+        .place-body h3 {
+            font-size: 1.6rem;
+        }
+
+        .place-body p.summary {
+            color: rgba(28, 37, 33, 0.6);
+            font-size: 0.95rem;
+            flex: 1;
+        }
+
+        .place-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--moss);
+            margin-top: 6px;
+            transition: gap 0.2s ease;
+        }
+
+        .place-link:hover {
+            gap: 14px;
+            color: var(--clay);
+        }
+
+        /* ===== ABOUT / DETAIL SECTIONS ===== */
+        .about-section {
+            background: var(--paper-deep);
+        }
+
+        .detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+            padding: 56px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .detail:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .detail:first-child {
+            padding-top: 0;
+        }
+
+        .detail.reverse {
+            direction: rtl;
+        }
+
+        .detail.reverse > * {
+            direction: ltr;
+        }
+
+        .detail-img {
+            border-radius: 18px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+        }
+
+        .detail-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-content .place-loc {
+            margin-bottom: 14px;
+        }
+
+        .detail-content h3 {
+            font-size: clamp(2rem, 3.5vw, 2.6rem);
+            margin-bottom: 18px;
+        }
+
+        .detail-content p {
+            color: rgba(28, 37, 33, 0.7);
+            font-size: 1.02rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-bottom: 1.5px solid var(--moss);
+            padding-bottom: 2px;
+            color: var(--moss);
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--moss);
+            color: var(--paper);
+            padding: 80px 6% 40px;
+        }
+
+        .footer-grid {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 48px;
+            padding-bottom: 48px;
+            border-bottom: 1px solid rgba(246, 243, 236, 0.15);
+        }
+
+        .footer-grid h4 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--gold);
+            margin-bottom: 18px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+        }
+
+        .footer-brand h3 {
+            font-size: 1.8rem;
+            margin-bottom: 14px;
+            color: #fff;
+        }
+
+        .footer-brand p {
+            color: rgba(246, 243, 236, 0.7);
+            font-size: 0.95rem;
+            max-width: 320px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.95rem;
+            color: rgba(246, 243, 236, 0.8);
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+        }
+
+        .social-row {
+            display: flex;
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .icon-circle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(246, 243, 236, 0.1);
+            color: var(--paper);
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .icon-circle:hover {
+            background: var(--gold);
+            color: var(--ink);
+        }
+
+        .footer-bottom {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding-top: 28px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: rgba(246, 243, 236, 0.55);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            .places-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail, .detail.reverse {
+                grid-template-columns: 1fr;
+                direction: ltr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--paper);
+                flex-direction: column;
+                padding: 20px 6%;
+                gap: 18px;
+                border-bottom: 1px solid var(--line);
+                display: none;
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .search-row {
+                flex-direction: column;
+                border-radius: 18px;
+                padding: 14px;
+                gap: 10px;
+            }
+
+            .search-row input {
+                text-align: center;
+            }
+
+            .search-row .btn-primary {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        a:focus-visible, button:focus-visible, input:focus-visible {
+            outline: 2px solid var(--clay);
+            outline-offset: 3px;
+        }
+
+        @keyframes highlight-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(193, 104, 79, 0.6); }
+            70% { box-shadow: 0 0 0 14px rgba(193, 104, 79, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(193, 104, 79, 0); }
+        }
+
+        .search-highlight {
+            animation: highlight-pulse 1.2s ease-out 2;
+            border-radius: 16px;
+        }
+
+        .search-error {
+            margin: 14px auto 0;
+            max-width: 520px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--gold);
+            min-height: 1.2em;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAV -->
+    <nav class="nav">
+        <a href="#home" class="nav-brand">Way<span>farer</span></a>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">&#9776;</button>
+        <div class="nav-links" id="navLinks">
+            <a href="#home">Home</a>
+            <a href="#places">Destinations</a>
+            <a href="#about-places">Highlights</a>
+            <a href="#footer">About Us</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section id="home" class="hero">
+        <div>
+            <span class="hero-eyebrow">Curated Journeys</span>
+            <h1>The world is <em>yours</em><br>to explore</h1>
+            <p>Discover handpicked landmarks and destinations, with everything you need to plan your next journey.</p>
+            <div class="search-row">
+                <label for="searchplaces" class="sr-only" style="position:absolute;left:-9999px;">Search destinations</label>
+                <input type="text" id="searchplaces" placeholder="Search for a destination..." />
+                <button class="btn btn-primary" id="searchBtn">Search</button>
+            </div>
+            <p class="search-error" id="searchError"></p>
+            <a href="#places" class="btn btn-ghost">View Destinations</a>
+        </div>
+    </section>
+
+    <!-- PLACES GRID -->
+    <section id="places">
+        <div class="section-inner">
+            <div class="section-head">
+                <div>
+                    <span class="section-eyebrow">Featured</span>
+                    <h2>Places to Explore</h2>
+                </div>
+                <p>A small selection of iconic landmarks worth building an itinerary around.</p>
+            </div>
+            <div class="places-grid">
+
+                <div class="place-card" data-name="taj mahal,delhi,india" data-target="taj">
+                    <div class="place-img-wrap">
+                        <img src="https://t1.gstatic.com/licensed-image?q=tbn:ANd9GcRjb8LWJchkSKtQlsRfUxvgiWwT-hovJtK2Nwx1GxliGgJX-4HedNSW1I4Opas17X0Z" alt="Taj Mahal" />
+                    </div>
+                    <div class="place-body">
+                        <span class="place-loc">&#128205; Delhi, India</span>
+                        <h3>Taj Mahal</h3>
+                        <p class="summary">An ivory-white marble mausoleum on the banks of the Yamuna, commissioned in 1631 by Emperor Shah Jahan.</p>
+                        <a href="#taj" class="place-link">More details &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="place-card" data-name="eiffel tower,paris,france" data-target="eiffel">
+                    <div class="place-img-wrap">
+                        <img src="https://t3.gstatic.com/licensed-image?q=tbn:ANd9GcSwO1arKbhXrJ8u8LLem6yMSSQm7hV6kYGTO3ja_C3c5zlVtO6ORlnai2U6F1oyDY47" alt="Eiffel Tower" />
+                    </div>
+                    <div class="place-body">
+                        <span class="place-loc">&#128205; Paris, France</span>
+                        <h3>Eiffel Tower</h3>
+                        <p class="summary">An iron lattice landmark rising 330 meters above the Champ de Mars, once the world's tallest structure.</p>
+                        <a href="#eiffel" class="place-link">More details &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="place-card" data-name="statue of liberty,new york,usa" data-target="liberty">
+                    <div class="place-img-wrap">
+                        <img src="https://t1.gstatic.com/licensed-image?q=tbn:ANd9GcSINoBmuMjADnVgszQjCL-lANP2htUCQuqjg5kLmb-4ISQ2pHkdSFm2VXbbSrFA0S6c" alt="Statue of Liberty" />
+                    </div>
+                    <div class="place-body">
+                        <span class="place-loc">&#128205; New York, USA</span>
+                        <h3>Statue of Liberty</h3>
+                        <p class="summary">A universal symbol of freedom standing in Upper New York Bay, commemorating Franco-American friendship.</p>
+                        <a href="#liberty" class="place-link">More details &rarr;</a>
+                    </div>
+                </div>
+
+                <div class="place-card" data-name="bali,indonesia" data-target="bali">
+                    <div class="place-img-wrap">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEoqNDgdLiRMAeBUdbsF_iyNIpWhK-u6uGGQ&s" alt="Bali" />
+                    </div>
+                    <div class="place-body">
+                        <span class="place-loc">&#128205; Indonesia</span>
+                        <h3>Bali</h3>
+                        <p class="summary">A small province known for its beaches, volcanic landscapes, lush interior, and rich cultural heritage.</p>
+                        <a href="#bali" class="place-link">More details &rarr;</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT PLACES -->
+    <section id="about-places" class="about-section">
+        <div class="section-inner">
+            <div class="section-head">
+                <div>
+                    <span class="section-eyebrow">Discover</span>
+                    <h2>Highlights</h2>
+                </div>
+                <p>A closer look at each destination's history and significance.</p>
+            </div>
+
+            <div id="taj" class="detail">
+                <div class="detail-img">
+                    <img src="https://t1.gstatic.com/licensed-image?q=tbn:ANd9GcRjb8LWJchkSKtQlsRfUxvgiWwT-hovJtK2Nwx1GxliGgJX-4HedNSW1I4Opas17X0Z" alt="Taj Mahal" />
+                </div>
+                <div class="detail-content">
+                    <span class="place-loc">&#128205; Delhi, India</span>
+                    <h3>Taj Mahal</h3>
+                    <p>The Taj Mahal is an ivory-white marble mausoleum on the right bank of the river Yamuna in Agra, Uttar Pradesh. It was commissioned in 1631 by the fifth Mughal emperor, Shah Jahan, to house the tomb of his beloved wife, Mumtaz Mahal, and it also houses the tomb of Shah Jahan himself. The tomb is the centerpiece of a 17-hectare complex, which includes a mosque and a guest house, set in formal gardens bounded on three sides by a crenellated wall.</p>
+                    <a href="#places" class="back-link">&larr; Back to destinations</a>
+                </div>
+            </div>
+
+            <div id="eiffel" class="detail reverse">
+                <div class="detail-img">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQ9YUQ_c7WVyd9ocYCgt_Yz9CUzLkEQfNXBi_AEfiGZ7qE0cOPRKSZd0IjjfqW4oERefs&usqp=CAU" alt="Eiffel Tower" />
+                </div>
+                <div class="detail-content">
+                    <span class="place-loc">&#128205; Paris, France</span>
+                    <h3>Eiffel Tower</h3>
+                    <p>The tower stands 300 meters tall, resting on a base that is 5 meters tall. With its TV antenna, it reaches a total elevation of 330 meters. The Eiffel Tower remained the tallest structure in the world until the topping-out of the Chrysler Building in New York City in 1929.</p>
+                    <a href="#places" class="back-link">&larr; Back to destinations</a>
+                </div>
+            </div>
+
+            <div id="liberty" class="detail">
+                <div class="detail-img">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAy9TTEI1SYPgw8DJs2WZuEPLUJEd5xrWYtHMe7XCnYm0EZMkUCDczLSu5J7WRPJqwe98&usqp=CAU" alt="Statue of Liberty" />
+                </div>
+                <div class="detail-content">
+                    <span class="place-loc">&#128205; New York, USA</span>
+                    <h3>Statue of Liberty</h3>
+                    <p>The Statue of Liberty stands in Upper New York Bay, a universal symbol of freedom. Originally conceived as an emblem of the friendship between the people of France and the United States, it was also meant to celebrate the abolition of slavery following the American Civil War.</p>
+                    <a href="#places" class="back-link">&larr; Back to destinations</a>
+                </div>
+            </div>
+
+            <div id="bali" class="detail reverse">
+                <div class="detail-img">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGySFnZVOISA9delbBHHzfKtJ70xd11Uk4iHo12bRccf382rnCjM0QKT59NOxJkEHRcEo&usqp=CAU" alt="Bali" />
+                </div>
+                <div class="detail-content">
+                    <span class="place-loc">&#128205; Indonesia</span>
+                    <h3>Bali</h3>
+                    <p>The island of Bali is a small province in Indonesia, located between Java and Lombok. This popular destination is renowned for its stunning natural beauty, rich cultural heritage, friendly locals, beautiful beaches, lush forested interior, crystal-clear lakes, active volcanoes, and abundant wildlife.</p>
+                    <a href="#places" class="back-link">&larr; Back to destinations</a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h3>Way<span style="color: var(--gold);">farer</span></h3>
+                <p>An independent guide to the world's most iconic places, built for travelers who like to plan ahead.</p>
+                <div class="social-row">
+                    <a href="#" class="icon-circle" aria-label="Twitter">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M5.026 15c6.038 0 9.341-5.003 9.341-9.334q.002-.211-.006-.422A6.7 6.7 0 0 0 16 3.542a6.7 6.7 0 0 1-1.889.518 3.3 3.3 0 0 0 1.447-1.817 6.5 6.5 0 0 1-2.087.793A3.286 3.286 0 0 0 7.875 6.03a9.32 9.32 0 0 1-6.767-3.429 3.29 3.29 0 0 0 1.018 4.382A3.3 3.3 0 0 1 .64 6.575v.045a3.29 3.29 0 0 0 2.632 3.218 3.2 3.2 0 0 1-.865.115 3 3 0 0 1-.614-.057 3.28 3.28 0 0 0 3.067 2.277A6.6 6.6 0 0 1 .78 13.58a6 6 0 0 1-.78-.045A9.34 9.34 0 0 0 5.026 15" />
+                        </svg>
+                    </a>
+                    <a href="#" class="icon-circle" aria-label="Instagram">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 0C5.829 0 5.556.01 4.703.048 3.85.088 3.269.222 2.76.42a3.9 3.9 0 0 0-1.417.923A3.9 3.9 0 0 0 .42 2.76C.222 3.268.087 3.85.048 4.7.01 5.555 0 5.827 0 8.001c0 2.172.01 2.444.048 3.297.04.852.174 1.433.372 1.942.205.526.478.972.923 1.417.444.445.89.719 1.416.923.51.198 1.09.333 1.942.372C5.555 15.99 5.827 16 8 16s2.444-.01 3.298-.048c.851-.04 1.434-.174 1.943-.372a3.9 3.9 0 0 0 1.416-.923c.445-.445.718-.891.923-1.417.197-.509.332-1.09.372-1.942C15.99 10.445 16 10.173 16 8s-.01-2.445-.048-3.299c-.04-.851-.175-1.433-.372-1.941a3.9 3.9 0 0 0-.923-1.417A3.9 3.9 0 0 0 13.24.42c-.51-.198-1.092-.333-1.943-.372C10.443.01 10.172 0 7.998 0zm-.717 1.442h.718c2.136 0 2.389.007 3.232.046.78.035 1.204.166 1.486.275.373.145.64.319.92.599s.453.546.598.92c.11.281.24.705.275 1.485.039.843.047 1.096.047 3.231s-.008 2.389-.047 3.232c-.035.78-.166 1.203-.275 1.485a2.5 2.5 0 0 1-.599.919c-.28.28-.546.453-.92.598-.28.11-.704.24-1.485.276-.843.038-1.096.047-3.232.047s-2.39-.009-3.233-.047c-.78-.036-1.203-.166-1.485-.276a2.5 2.5 0 0 1-.92-.598 2.5 2.5 0 0 1-.6-.92c-.109-.281-.24-.705-.275-1.485-.038-.843-.046-1.096-.046-3.233s.008-2.388.046-3.231c.036-.78.166-1.204.276-1.486.145-.373.319-.64.599-.92s.546-.453.92-.598c.282-.11.705-.24 1.485-.276.738-.034 1.024-.044 2.515-.045zm4.988 1.328a.96.96 0 1 0 0 1.92.96.96 0 0 0 0-1.92m-4.27 1.122a4.109 4.109 0 1 0 0 8.217 4.109 4.109 0 0 0 0-8.217m0 1.441a2.667 2.667 0 1 1 0 5.334 2.667 2.667 0 0 1 0-5.334" />
+                        </svg>
+                    </a>
+                    <a href="#" class="icon-circle" aria-label="Facebook">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            <div>
+                <h4>Explore</h4>
+                <div class="footer-links">
+                    <a href="#home">Home</a>
+                    <a href="#places">Destinations</a>
+                    <a href="#about-places">Highlights</a>
+                </div>
+            </div>
+            <div>
+                <h4>Company</h4>
+                <div class="footer-links">
+                    <a href="#">About</a>
+                    <a href="#">Contact</a>
+                    <a href="#">Privacy Policy</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 Wayfarer. All rights reserved.</span>
+            <span>Built for explorers, by explorers.</span>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('navToggle').addEventListener('click', function () {
+            document.getElementById('navLinks').classList.toggle('open');
+        });
+
+        // ===== Destination search =====
+        var searchInput = document.getElementById('searchplaces');
+        var searchBtn = document.getElementById('searchBtn');
+        var searchError = document.getElementById('searchError');
+        var cards = document.querySelectorAll('.place-card');
+
+        function runSearch() {
+            var query = searchInput.value.trim().toLowerCase();
+            searchError.textContent = '';
+
+            if (!query) {
+                searchError.textContent = 'Type a destination name to search, e.g. "Bali" or "Eiffel Tower".';
+                return;
+            }
+
+            var match = null;
+            cards.forEach(function (card) {
+                var keys = card.getAttribute('data-name').split(',');
+                for (var i = 0; i < keys.length; i++) {
+                    if (keys[i].indexOf(query) !== -1 || query.indexOf(keys[i]) !== -1) {
+                        match = card;
+                        break;
+                    }
+                }
+            });
+
+            if (!match) {
+                searchError.textContent = 'No destination found for "' + searchInput.value + '". Try Taj Mahal, Eiffel Tower, Statue of Liberty, or Bali.';
+                return;
+            }
+
+            // Scroll to the matching card in the destinations grid
+            match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            flashHighlight(match);
+
+            // Also open the matching detail section after a short delay
+            var targetId = match.getAttribute('data-target');
+            var detail = document.getElementById(targetId);
+            if (detail) {
+                setTimeout(function () {
+                    detail.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    flashHighlight(detail);
+                }, 900);
+            }
+        }
+
+        function flashHighlight(el) {
+            el.classList.remove('search-highlight');
+            // restart animation
+            void el.offsetWidth;
+            el.classList.add('search-highlight');
+            setTimeout(function () {
+                el.classList.remove('search-highlight');
+            }, 2600);
+        }
+
+        searchBtn.addEventListener('click', runSearch);
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                runSearch();
+            }
+        });
+    </script>
+
+</body>
+
+</html>
